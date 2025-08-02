@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Crunchyroll Subtitle Translator",
+  "version": "1.0",
+  "description": "Crunchyrollの英語字幕を日本語にリアルタイム翻訳します。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://www.crunchyroll.com/*",
+    "*://*.crunchyroll.com/*",
+    "*://static.crunchyroll.com/*",
+    "*://beta-api.crunchyroll.com/*",
+    "*://www.crunchyroll.co.jp/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://www.crunchyroll.com/*", "*://*.crunchyroll.com/*"],
+      "js": ["content.js"],
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
