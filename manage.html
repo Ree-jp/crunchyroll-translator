@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Pre-translation Cache Manager</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f7f7f7;
+      color: #222;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      background: #ff6b35;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.secondary {
+      background: #6c757d;
+    }
+    button.danger {
+      background: #dc3545;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      color: #555;
+      font-weight: bold;
+      background: #fafafa;
+    }
+    .muted {
+      color: #777;
+      font-size: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 107, 53, 0.12);
+      color: #ff6b35;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .empty {
+      text-align: center;
+      padding: 30px 0;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>事前翻訳キャッシュ管理</h1>
+    <div class="actions">
+      <button id="refreshButton" class="secondary">更新</button>
+      <button id="clearButton" class="danger">全削除</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>作品/話数</th>
+          <th>字幕URL</th>
+          <th>件数</th>
+          <th>更新</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="cacheTableBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty" style="display: none;">キャッシュはありません。</div>
+  </div>
+
+  <script src="manage.js"></script>
+</body>
+</html>
+    .title-cell {
+      max-width: 280px;
+    }
+    .url-cell {
+      max-width: 360px;
+      color: #555;
+      font-size: 12px;
+    }

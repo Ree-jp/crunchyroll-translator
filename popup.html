@@ -80,6 +80,20 @@
     .save-button:hover {
       background-color: #e55a2b;
     }
+    .manage-button {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9em;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .manage-button:hover {
+      background-color: #5a6268;
+    }
     .status-message {
       margin-top: 10px;
       padding: 8px;
@@ -157,16 +171,59 @@
   
   <div id="settings-tab" class="tab-content active">
     <div class="description">
-      翻訳APIの設定を行います。Google Apps Script（無料）またはGoogle Cloud API（有料）を選択できます。
+      翻訳APIの設定を行います。Chrome内蔵のローカル翻訳（実験的）、Google Apps Script（無料・推奨）、またはGoogle Cloud API（有料）を選択できます。
     </div>
     
     <form id="settingsForm">
+      <!-- 翻訳モード選択 -->
       <div class="form-group">
-        <label for="apiType">翻訳API:</label>
-        <select id="apiType">
+        <label for="translationMode">翻訳モード:</label>
+        <select id="translationMode">
+          <option value="realtime">リアルタイム翻訳（従来通り）</option>
+          <option value="preload">事前翻訳（高速表示）</option>
+          <option value="hybrid">ハイブリッド（事前翻訳＋リアルタイムフォールバック）</option>
+        </select>
+        <div class="api-info">
+          <strong>🔄 リアルタイム翻訳:</strong> 字幕が出現する度に翻訳API呼び出し（1〜3秒遅延）<br>
+          <strong>⚡ 事前翻訳:</strong> 動画開始時に全字幕を一括翻訳してキャッシュ（瞬時表示）<br>
+          <strong>🔀 ハイブリッド:</strong> 事前翻訳を試行、字幕URL検出失敗時はリアルタイム翻訳
+        </div>
+        <div class="api-info" style="background-color: #fff3cd; color: #856404; border-left-color: #ffc107;">
+          ⚠️ <strong>事前翻訳の注意点:</strong><br>
+          • Crunchyrollの字幕ファイルURL検出が必要<br>
+          • 検出できない場合は自動でリアルタイム翻訳に切り替わります<br>
+          • デバッグ情報はブラウザのコンソールで確認できます
+        </div>
+      </div>
+
+      <!-- リアルタイム翻訳API設定 -->
+      <div class="form-group">
+        <label for="realtimeApiType">リアルタイム翻訳API:</label>
+        <select id="realtimeApiType">
           <option value="gas">Google Apps Script（無料・推奨）</option>
+          <option value="local">ローカル翻訳（Chrome内蔵・実験的）</option>
+          <option value="azure">Azure Translation API（200万文字/月無料）</option>
           <option value="google">Google Cloud Translation API（有料）</option>
         </select>
+      </div>
+
+      <!-- 事前翻訳API設定 -->
+      <div class="form-group" id="preloadApiGroup">
+        <label for="preloadApiType">事前翻訳API:</label>
+        <select id="preloadApiType">
+          <option value="gas">Google Apps Script（無料・推奨）</option>
+          <option value="azure">Azure Translation API（200万文字/月無料）</option>
+          <option value="google">Google Cloud Translation API（有料）</option>
+        </select>
+        <div class="api-info">
+          ⚠️ ローカル翻訳は事前翻訳には使用できません（ネットワークアクセス制限のため）
+        </div>
+      </div>
+      
+      <div class="form-group" id="localInfoGroup">
+        <div class="api-info">
+          🚀 Chrome内蔵のローカル翻訳機能を使用します。インターネット接続不要で高速・プライベートです。Chrome 118以降が必要で、現在は実験的機能です。利用できない場合は自動的に他のAPIにフォールバックします。
+        </div>
       </div>
       
       <div class="form-group" id="gasUrlGroup">
@@ -198,6 +255,30 @@
         </div>
       </div>
       
+      <div class="form-group" id="azureApiKeyGroup" style="display: none;">
+        <label for="azureApiKey">Azure Translation API Key:</label>
+        <input type="password" id="azureApiKey" placeholder="あなたのAzure APIキー">
+        <div class="api-info">
+          Azure PortalでTranslatorリソースを作成し、APIキーを入力してください。月200万文字まで無料です。
+        </div>
+      </div>
+      
+      <div class="form-group" id="azureRegionGroup" style="display: none;">
+        <label for="azureRegion">リージョン:</label>
+        <select id="azureRegion">
+          <option value="global">グローバル（マルチサービスキー用）</option>
+          <option value="eastasia">東アジア</option>
+          <option value="southeastasia">東南アジア</option>
+          <option value="eastus">米国東部</option>
+          <option value="westus2">米国西部 2</option>
+          <option value="westeurope">西ヨーロッパ</option>
+          <option value="northeurope">北ヨーロッパ</option>
+        </select>
+        <div class="api-info">
+          グローバルキーを使用する場合は「グローバル」を選択。単一サービスキーの場合はリージョンを指定してください。
+        </div>
+      </div>
+      
       <div class="form-group" id="apiKeyGroup" style="display: none;">
         <label for="apiKey">Google Cloud API Key:</label>
         <input type="password" id="apiKey" placeholder="AIzaSy...">
@@ -207,6 +288,7 @@
       </div>
       
       <button type="submit" class="save-button">設定を保存</button>
+      <button type="button" id="openManagePage" class="manage-button">事前翻訳キャッシュ管理を開く</button>
       <div id="statusMessage" class="status-message"></div>
     </form>
   </div>
@@ -231,6 +313,18 @@
         
         <div class="api-stats">
           <div style="margin-bottom: 15px;">
+            <div style="font-weight: bold; color: #007bff; margin-bottom: 5px;">🚀 ローカル翻訳（Chrome内蔵）</div>
+            <div class="stat-item" style="margin-left: 15px;">
+              <span class="stat-label">セッション:</span>
+              <span class="stat-value" id="localSessionChars">0</span>
+            </div>
+            <div class="stat-item" style="margin-left: 15px;">
+              <span class="stat-label">累計:</span>
+              <span class="stat-value" id="localTotalChars">0</span>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 15px;">
             <div style="font-weight: bold; color: #28a745; margin-bottom: 5px;">🆓 Google Apps Script（無料）</div>
             <div class="stat-item" style="margin-left: 15px;">
               <span class="stat-label">セッション:</span>
@@ -239,6 +333,21 @@
             <div class="stat-item" style="margin-left: 15px;">
               <span class="stat-label">累計:</span>
               <span class="stat-value" id="gasTotalChars">0</span>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 15px;">
+            <div style="font-weight: bold; color: #17a2b8; margin-bottom: 5px;">🌐 Azure Translation API（200万文字/月無料）</div>
+            <div class="stat-item" style="margin-left: 15px;">
+              <span class="stat-label">セッション:</span>
+              <span class="stat-value" id="azureSessionChars">0</span>
+            </div>
+            <div class="stat-item" style="margin-left: 15px;">
+              <span class="stat-label">累計:</span>
+              <span class="stat-value" id="azureTotalChars">0</span>
+            </div>
+            <div class="cost-info" style="margin: 5px 0 0 15px; font-size: 0.75em;">
+              推定コスト: $<span id="azureEstimatedCost">0.00</span>
             </div>
           </div>
           

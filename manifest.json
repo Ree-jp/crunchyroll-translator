@@ -13,7 +13,8 @@
     "*://*.crunchyroll.com/*",
     "*://static.crunchyroll.com/*",
     "*://beta-api.crunchyroll.com/*",
-    "*://www.crunchyroll.co.jp/*"
+    "*://www.crunchyroll.co.jp/*",
+    "*://api.cognitive.microsofttranslator.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -32,6 +33,10 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     }
+  },
+  "options_ui": {
+    "page": "manage.html",
+    "open_in_tab": true
   },
   "icons": {
     "16": "icons/icon16.png",
